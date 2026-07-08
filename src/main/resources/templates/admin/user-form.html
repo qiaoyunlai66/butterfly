@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>创建用户 · Butterfly</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-3">
+    <div class="container-fluid">
+        <span class="navbar-brand"><i class="bi bi-shield-lock"></i> Butterfly · 管理员</span>
+        <div class="d-flex">
+            <a th:href="@{/admin/home}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left"></i> 返回
+            </a>
+            <form th:action="@{/logout}" method="post" class="d-inline ms-2">
+                <button class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> 退出</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="mb-3"><i class="bi bi-person-plus"></i> 创建用户</h4>
+
+                    <div th:if="${param.error}" class="alert alert-danger py-2">
+                        <span th:each="e : ${param.error}" th:text="${e}"></span>
+                    </div>
+
+                    <form th:action="@{/admin/users}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">登录用户名 *</label>
+                            <input type="text" name="username" class="form-control"
+                                   placeholder="用于登录,如 zhangsan" required autofocus/>
+                            <small class="text-muted">用户登录时使用</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">密码 *</label>
+                            <input type="text" name="password" class="form-control"
+                                   placeholder="初始密码" required/>
+                            <small class="text-muted">用户登录后可自行修改(后续支持)</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">显示名 *</label>
+                            <input type="text" name="displayName" class="form-control"
+                                   placeholder="如 张三" required/>
+                            <small class="text-muted">成员资料中的姓名</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">角色</label>
+                            <select name="role" class="form-select">
+                                <option value="USER" selected>普通用户(USER)</option>
+                                <option value="ADMIN">管理员(ADMIN)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">性别</label>
+                            <select name="gender" class="form-select">
+                                <option value="">—</option>
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">关系</label>
+                            <select name="relationship" class="form-select">
+                                <option value="">—</option>
+                                <option value="本人">本人</option>
+                                <option value="父亲">父亲</option>
+                                <option value="母亲">母亲</option>
+                                <option value="配偶">配偶</option>
+                                <option value="儿子">儿子</option>
+                                <option value="女儿">女儿</option>
+                                <option value="兄弟">兄弟</option>
+                                <option value="姐妹">姐妹</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a th:href="@{/admin/home}" class="btn btn-outline-secondary">取消</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> 创建
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

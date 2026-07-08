@@ -31,6 +31,8 @@ public class FamilyMember {
     private Long motherId;
     private Long spouseId;
 
+    private Long ownerUserId;   // 关联 AppUser.id(这条成员资料属于哪个用户;admin 可为空)
+
     @jakarta.persistence.Lob
     private String notes;
 
@@ -62,6 +64,8 @@ public class FamilyMember {
     public void setMotherId(Long motherId) { this.motherId = motherId; }
     public Long getSpouseId() { return spouseId; }
     public void setSpouseId(Long spouseId) { this.spouseId = spouseId; }
+    public Long getOwnerUserId() { return ownerUserId; }
+    public void setOwnerUserId(Long ownerUserId) { this.ownerUserId = ownerUserId; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
 }

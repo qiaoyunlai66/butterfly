@@ -17,13 +17,13 @@ public class ClaudeConfig {
 
     @Bean
     public AnthropicClient anthropicClient(ChatProperties props) {
-        if (props.getApiKey() == null || props.getApiKey().isBlank()
-                || "YOUR_API_KEY_HERE".equals(props.getApiKey())) {
-            throw new IllegalStateException(
-                    "Claude API key not configured. Set CLAUDE_API_KEY environment variable.");
+        String key = props.getApiKey();
+        if (key == null || key.isBlank() || "YOUR_API_KEY_HERE".equals(key)) {
+            // 未配置 API key:用占位符创建 client,应用能启动(聊天功能不可用,但不影响家庭管理)
+            key = "placeholder-not-configured";
         }
         return AnthropicOkHttpClient.builder()
-                .apiKey(props.getApiKey())
+                .apiKey(key)
                 .timeout(Duration.ofSeconds(120))
                 .build();
     }

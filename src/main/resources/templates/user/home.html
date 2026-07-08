@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Butterfly · 我的资料</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-3">
+    <div class="container-fluid">
+        <span class="navbar-brand"><i class="bi bi-person-circle"></i> Butterfly · 我的资料</span>
+        <span class="navbar-text text-light small me-2">
+            <i class="bi bi-person"></i>
+            <span th:text="${currentUser.displayName}">显示名</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="d-inline">
+            <button class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> 退出</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div th:if="${selected == null}" class="text-center text-muted mt-5">
+                <i class="bi bi-person-circle" style="font-size:3rem"></i>
+                <p class="mt-2">你的账号没有关联的成员资料,请联系管理员。</p>
+            </div>
+
+            <div th:if="${selected != null}">
+                <div class="d-flex align-items-center mb-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-circle"></i>
+                        <span th:text="${selected.name}">姓名</span>
+                    </h4>
+                    <span class="badge bg-secondary ms-2" th:if="${selected.relationship}"
+                          th:text="${selected.relationship}"></span>
+                    <div class="ms-auto">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
+                                data-bs-target="#editMemberModal">
+                            <i class="bi bi-pencil"></i> 编辑
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs">
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='basic'}?'active':''"
+                        th:href="@{/user/home(tab='basic')}">基本信息</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='contact'}?'active':''"
+                        th:href="@{/user/home(tab='contact')}">联系方式</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='relation'}?'active':''"
+                        th:href="@{/user/home(tab='relation')}">亲属关系</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='passport'}?'active':''"
+                        th:href="@{/user/home(tab='passport')}">护照</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='account'}?'active':''"
+                        th:href="@{/user/home(tab='account')}">账户</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='vault'}?'active':''"
+                        th:href="@{/user/home(tab='vault')}">密码保管</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='reminder'}?'active':''"
+                        th:href="@{/user/home(tab='reminder')}">提醒</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='notes'}?'active':''"
+                        th:href="@{/user/home(tab='notes')}">备注</a></li>
+                </ul>
+
+                <div class="tab-content p-3 border border-top-0 rounded-bottom bg-white">
+                    <div th:replace="~{fragments/member-tabs :: tabsContent}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑成员 Modal -->
+<div class="modal fade" id="editMemberModal" tabindex="-1" th:if="${selected != null}">
+<div class="modal-dialog">
+<form class="modal-content" th:action="@{/family/members/save}" method="post">
+    <div class="modal-header"><h5 class="modal-title">编辑我的资料</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <input type="hidden" name="id" th:value="${selected.id}"/>
+        <div class="mb-2"><label class="form-label">姓名 *</label>
+            <input name="name" class="form-control" th:value="${selected.name}" required/></div>
+        <div class="mb-2"><label class="form-label">性别</label>
+            <select name="gender" class="form-control">
+                <option value="男" th:selected="${'男' == selected.gender}">男</option>
+                <option value="女" th:selected="${'女' == selected.gender}">女</option>
+                <option value="其他" th:selected="${'其他' == selected.gender}">其他</option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">生日</label>
+            <input type="date" name="birthDate" class="form-control"
+                   th:value="${selected.birthDate}"/></div>
+        <div class="mb-2"><label class="form-label">关系</label>
+            <select name="relationship" class="form-control">
+                <option value="本人" th:selected="${'本人' == selected.relationship}">本人</option>
+                <option value="父亲" th:selected="${'父亲' == selected.relationship}">父亲</option>
+                <option value="母亲" th:selected="${'母亲' == selected.relationship}">母亲</option>
+                <option value="配偶" th:selected="${'配偶' == selected.relationship}">配偶</option>
+                <option value="儿子" th:selected="${'儿子' == selected.relationship}">儿子</option>
+                <option value="女儿" th:selected="${'女儿' == selected.relationship}">女儿</option>
+                <option value="兄弟" th:selected="${'兄弟' == selected.relationship}">兄弟</option>
+                <option value="姐妹" th:selected="${'姐妹' == selected.relationship}">姐妹</option>
+                <option value="其他" th:selected="${'其他' == selected.relationship}">其他</option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">职业</label>
+            <input name="occupation" class="form-control" th:value="${selected.occupation}"/></div>
+        <div class="mb-2"><label class="form-label">手机</label>
+            <input name="phone" class="form-control" th:value="${selected.phone}"/></div>
+        <div class="mb-2"><label class="form-label">邮箱</label>
+            <input name="email" class="form-control" th:value="${selected.email}"/></div>
+        <div class="mb-2"><label class="form-label">住址</label>
+            <input name="address" class="form-control" th:value="${selected.address}"/></div>
+        <div class="mb-2"><label class="form-label">父亲</label>
+            <select name="fatherId" class="form-control">
+                <option value="">—</option>
+                <option th:each="entry : ${nameMap.entrySet()}" th:if="${entry.key != selected.id}"
+                        th:value="${entry.key}" th:text="${entry.value}"
+                        th:selected="${selected.fatherId != null && selected.fatherId == entry.key}"></option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">母亲</label>
+            <select name="motherId" class="form-control">
+                <option value="">—</option>
+                <option th:each="entry : ${nameMap.entrySet()}" th:if="${entry.key != selected.id}"
+                        th:value="${entry.key}" th:text="${entry.value}"
+                        th:selected="${selected.motherId != null && selected.motherId == entry.key}"></option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">配偶</label>
+            <select name="spouseId" class="form-control">
+                <option value="">—</option>
+                <option th:each="entry : ${nameMap.entrySet()}" th:if="${entry.key != selected.id}"
+                        th:value="${entry.key}" th:text="${entry.value}"
+                        th:selected="${selected.spouseId != null && selected.spouseId == entry.key}"></option>
+            </select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+</form>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
