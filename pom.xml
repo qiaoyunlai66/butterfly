@@ -15,7 +15,7 @@
     <artifactId>butterfly</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Butterfly</name>
-    <description>Butterfly - 家庭信息管理系统</description>
+    <description>Butterfly - 信息管理系统</description>
 
     <properties>
         <java.version>21</java.version>

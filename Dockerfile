@@ -1,4 +1,4 @@
-# Butterfly - Spring Boot 家庭信息管理系统
+# Butterfly - Spring Boot 信息管理系统
 # 多阶段构建:先用 Maven 构建,再用 JRE 运行,镜像更小
 FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
