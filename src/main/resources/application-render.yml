@@ -1,8 +1,10 @@
 # Render 环境专用配置:激活方式 SPRING_PROFILES_ACTIVE=render
+# 注意:Render 免费层无持久化 disk,H2 数据库存在容器本地,重新部署/休眠唤醒会丢失数据。
+# 如需持久化,升级 Render 付费层并加 disk,改 url 指向挂载点。
 spring:
   datasource:
-    # H2 文件库存到 Render disk 挂载点 /app/data,实现持久化
-    url: jdbc:h2:file:/app/data/familydb;DB_CLOSE_ON_EXIT=FALSE
+    # 存到 /tmp(容器临时目录,免费层可用)
+    url: jdbc:h2:file:/tmp/familydb;DB_CLOSE_ON_EXIT=FALSE
   h2:
     console:
       enabled: false   # Render 上不暴露 H2 console

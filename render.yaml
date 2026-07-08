@@ -1,5 +1,5 @@
 # Render 部署配置(https://render.com/docs/blueprint-spec)
-# 用 Blueprint 方式:连接 GitHub 仓库后 Render 自动识别此文件
+# 注意:Render 免费层不支持 disk,数据存在容器本地(重新部署会丢失)
 services:
   - type: web
     name: butterfly
@@ -15,7 +15,3 @@ services:
         sync: false                  # 可选,你手动填(不填则聊天功能不可用)
       - key: SPRING_PROFILES_ACTIVE
         value: render
-    disk:
-      name: butterfly-data
-      mountPath: /app/data
-      sizeGB: 1                       # 免费 disk 1GB,存 H2 数据库

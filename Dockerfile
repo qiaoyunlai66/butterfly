@@ -11,8 +11,8 @@ RUN ./mvnw -q clean package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=build /app/target/butterfly-0.0.1-SNAPSHOT.jar app.jar
-# H2 数据库文件存到 /app/data,Render 挂载 disk 到这里实现持久化
-RUN mkdir -p /app/data
+# H2 数据库存到 /tmp(免费层无持久化,重新部署会丢)
+RUN mkdir -p /tmp
 ENV JAVA_OPTS="-Xmx400m -Xms200m"
 ENV APP_SECRET_KEY=${APP_SECRET_KEY:-dev-secret-key-change-me-please-32bytes}
 EXPOSE 8080
