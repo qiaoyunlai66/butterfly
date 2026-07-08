@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: butterfly
+  mvc:
+    async:
+      request-timeout: 120000   # SSE 流式响应最长 2 分钟
+  datasource:
+    url: jdbc:h2:file:./data/familydb;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+claude:
+  api-key: ${CLAUDE_API_KEY:YOUR_API_KEY_HERE}
+  model: ${CLAUDE_MODEL:claude-sonnet-4-5-20250929}
+  max-tokens: ${CLAUDE_MAX_TOKENS:1024}
+  temperature: ${CLAUDE_TEMPERATURE:0.7}
+
+chat:
+  session-timeout-minutes: ${CHAT_SESSION_TIMEOUT_MINUTES:30}
+  max-history: ${CHAT_MAX_HISTORY:50}
+
+app:
+  secret-key: ${APP_SECRET_KEY:dev-secret-key-change-me-please-32bytes}
+
+logging:
+  level:
+    com.joeqiao.butterfly: INFO

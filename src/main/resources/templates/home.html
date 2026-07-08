@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>家庭信息管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-3">
+    <div class="container-fluid">
+        <span class="navbar-brand"><i class="bi bi-people-fill"></i> Butterfly · 家庭信息管理</span>
+        <div class="d-flex">
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#newMemberModal">
+                <i class="bi bi-person-plus"></i> 新增成员
+            </button>
+            <form th:action="@{/logout}" method="post" class="d-inline ms-2">
+                <button class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> 退出</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+<div class="row">
+    <!-- 左侧成员列表 -->
+    <div class="col-md-3 col-lg-2 sidebar">
+        <h6 class="text-muted text-uppercase small">家庭成员</h6>
+        <div class="list-group member-list">
+            <a th:each="m : ${members}"
+               th:href="@{/(memberId=${m.id})}"
+               class="list-group-item list-group-item-action"
+               th:classappend="${selected != null && selected.id == m.id} ? 'active' : ''">
+                <i class="bi bi-person"></i>
+                <span th:text="${m.name}">姓名</span>
+                <small th:if="${m.relationship}" th:text="' · ' + ${m.relationship}"></small>
+            </a>
+            <div th:if="${members.isEmpty()}" class="text-muted small p-3">
+                还没有成员,点击右上角"新增成员"
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧详情 -->
+    <div class="col-md-9 col-lg-10">
+        <div th:if="${selected == null}" class="text-center text-muted mt-5">
+            <i class="bi bi-person-circle" style="font-size:3rem"></i>
+            <p class="mt-2">请选择左侧成员,或新增一个成员</p>
+        </div>
+
+        <div th:if="${selected != null}">
+            <div class="d-flex align-items-center mb-3">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-circle"></i>
+                    <span th:text="${selected.name}">姓名</span>
+                </h4>
+                <span class="badge bg-secondary ms-2" th:if="${selected.relationship}"
+                      th:text="${selected.relationship}"></span>
+                <div class="ms-auto">
+                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
+                            data-bs-target="#editMemberModal">
+                        <i class="bi bi-pencil"></i> 编辑
+                    </button>
+                    <form th:action="@{/family/members/{id}/delete(id=${selected.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('确认删除该成员及其所有关联数据?');">
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs">
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='basic'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='basic')}">基本信息</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='contact'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='contact')}">联系方式</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='relation'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='relation')}">亲属关系</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='passport'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='passport')}">护照</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='account'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='account')}">账户</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='vault'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='vault')}">密码保管</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='reminder'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='reminder')}">提醒</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${activeTab=='notes'}?'active':''"
+                    th:href="@{/(memberId=${selected.id},tab='notes')}">备注</a></li>
+            </ul>
+
+            <div class="tab-content p-3 border border-top-0 rounded-bottom bg-white">
+                <!-- 基本信息 -->
+                <div th:if="${activeTab=='basic'}">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">性别</dt><dd class="col-sm-9" th:text="${selected.gender != null ? selected.gender : '—'}"></dd>
+                        <dt class="col-sm-3">生日</dt><dd class="col-sm-9" th:text="${selected.birthDate != null ? selected.birthDate : '—'}"></dd>
+                        <dt class="col-sm-3">职业</dt><dd class="col-sm-9" th:text="${selected.occupation != null ? selected.occupation : '—'}"></dd>
+                        <dt class="col-sm-3">头像</dt><dd class="col-sm-9">
+                            <span th:if="${selected.avatarUrl != null}" th:text="${selected.avatarUrl}"></span>
+                            <span th:if="${selected.avatarUrl == null}">—</span>
+                        </dd>
+                    </dl>
+                </div>
+
+                <!-- 联系方式 -->
+                <div th:if="${activeTab=='contact'}">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">手机</dt><dd class="col-sm-9" th:text="${selected.phone != null ? selected.phone : '—'}"></dd>
+                        <dt class="col-sm-3">邮箱</dt><dd class="col-sm-9" th:text="${selected.email != null ? selected.email : '—'}"></dd>
+                        <dt class="col-sm-3">住址</dt><dd class="col-sm-9" th:text="${selected.address != null ? selected.address : '—'}"></dd>
+                    </dl>
+                </div>
+
+                <!-- 亲属关系 -->
+                <div th:if="${activeTab=='relation'}">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">父亲</dt>
+                        <dd class="col-sm-9">
+                            <span th:if="${selected.fatherId != null}" th:text="${nameMap.get(selected.fatherId) != null ? nameMap.get(selected.fatherId) : '—'}"></span>
+                            <span th:if="${selected.fatherId == null}">—</span>
+                        </dd>
+                        <dt class="col-sm-3">母亲</dt>
+                        <dd class="col-sm-9">
+                            <span th:if="${selected.motherId != null}" th:text="${nameMap.get(selected.motherId) != null ? nameMap.get(selected.motherId) : '—'}"></span>
+                            <span th:if="${selected.motherId == null}">—</span>
+                        </dd>
+                        <dt class="col-sm-3">配偶</dt>
+                        <dd class="col-sm-9">
+                            <span th:if="${selected.spouseId != null}" th:text="${nameMap.get(selected.spouseId) != null ? nameMap.get(selected.spouseId) : '—'}"></span>
+                            <span th:if="${selected.spouseId == null}">—</span>
+                        </dd>
+                    </dl>
+                </div>
+
+                <!-- 护照 -->
+                <div th:if="${activeTab=='passport'}">
+                    <h6>护照列表</h6>
+                    <table class="table table-sm">
+                        <thead><tr><th>护照号</th><th>签发国</th><th>签发日</th><th>到期日</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${passports}">
+                            <td th:text="${p.passportNo}"></td>
+                            <td th:text="${p.issueCountry}"></td>
+                            <td th:text="${p.issueDate}"></td>
+                            <td th:text="${p.expiryDate}"></td>
+                            <td>
+                                <form th:action="@{/family/passports/{id}/delete(id=${p.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="memberId" th:value="${selected.id}"/>
+                                    <button class="btn btn-sm btn-link text-danger p-0">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${passports.isEmpty()}"><td colspan="5" class="text-muted text-center">暂无</td></tr>
+                        </tbody>
+                    </table>
+                    <form th:action="@{/family/members/{mid}/passports(mid=${selected.id})}" method="post" class="mt-2">
+                        <div class="row g-2">
+                            <div class="col-md-3"><input name="passportNo" class="form-control form-control-sm" placeholder="护照号" required/></div>
+                            <div class="col-md-3"><input name="issueCountry" class="form-control form-control-sm" placeholder="签发国"/></div>
+                            <div class="col-md-2"><input type="date" name="issueDate" class="form-control form-control-sm"/></div>
+                            <div class="col-md-2"><input type="date" name="expiryDate" class="form-control form-control-sm"/></div>
+                            <div class="col-md-2"><button class="btn btn-sm btn-primary">添加</button></div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 账户 -->
+                <div th:if="${activeTab=='account'}">
+                    <h6>账户列表</h6>
+                    <table class="table table-sm">
+                        <thead><tr><th>类型</th><th>机构</th><th>账号</th><th>持有人</th><th>余额</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${accounts}">
+                            <td th:text="${a.accountType}"></td>
+                            <td th:text="${a.institution}"></td>
+                            <td th:text="${a.accountNo}"></td>
+                            <td th:text="${a.holderName}"></td>
+                            <td th:text="${a.balance}"></td>
+                            <td>
+                                <form th:action="@{/family/accounts/{id}/delete(id=${a.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="memberId" th:value="${selected.id}"/>
+                                    <button class="btn btn-sm btn-link text-danger p-0">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${accounts.isEmpty()}"><td colspan="6" class="text-muted text-center">暂无</td></tr>
+                        </tbody>
+                    </table>
+                    <form th:action="@{/family/members/{mid}/accounts(mid=${selected.id})}" method="post" class="mt-2">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <select name="accountType" class="form-control form-control-sm">
+                                    <option>银行卡</option><option>会员</option><option>订阅</option><option>其他</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3"><input name="institution" class="form-control form-control-sm" placeholder="机构" required/></div>
+                            <div class="col-md-2"><input name="accountNo" class="form-control form-control-sm" placeholder="账号"/></div>
+                            <div class="col-md-2"><input name="holderName" class="form-control form-control-sm" placeholder="持有人"/></div>
+                            <div class="col-md-2"><input type="number" step="0.01" name="balance" class="form-control form-control-sm" placeholder="余额"/></div>
+                            <div class="col-md-1"><button class="btn btn-sm btn-primary">添加</button></div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 密码保管 -->
+                <div th:if="${activeTab=='vault'}">
+                    <h6>密码保管箱 <small class="text-muted">(密码已 AES 加密存储)</small></h6>
+                    <table class="table table-sm">
+                        <thead><tr><th>标题</th><th>用户名</th><th>密码</th><th>URL</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="v : ${vaults}">
+                            <td th:text="${v.title}"></td>
+                            <td th:text="${v.username}"></td>
+                            <td>
+                                <code th:text="${vaultService.decryptPassword(v)}"></code>
+                            </td>
+                            <td th:text="${v.url}"></td>
+                            <td>
+                                <form th:action="@{/family/vaults/{id}/delete(id=${v.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="memberId" th:value="${selected.id}"/>
+                                    <button class="btn btn-sm btn-link text-danger p-0">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${vaults.isEmpty()}"><td colspan="5" class="text-muted text-center">暂无</td></tr>
+                        </tbody>
+                    </table>
+                    <form th:action="@{/family/members/{mid}/vaults(mid=${selected.id})}" method="post" class="mt-2">
+                        <div class="row g-2">
+                            <div class="col-md-3"><input name="title" class="form-control form-control-sm" placeholder="标题" required/></div>
+                            <div class="col-md-2"><input name="username" class="form-control form-control-sm" placeholder="用户名"/></div>
+                            <div class="col-md-2"><input name="encryptedPassword" class="form-control form-control-sm" placeholder="密码" required/></div>
+                            <div class="col-md-3"><input name="url" class="form-control form-control-sm" placeholder="URL"/></div>
+                            <div class="col-md-2"><button class="btn btn-sm btn-primary">添加</button></div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 提醒 -->
+                <div th:if="${activeTab=='reminder'}">
+                    <h6>提醒</h6>
+                    <table class="table table-sm">
+                        <thead><tr><th>标题</th><th>时间</th><th>重复</th><th>状态</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${reminders}">
+                            <td th:text="${r.title}"></td>
+                            <td th:text="${r.remindAt}"></td>
+                            <td th:text="${r.repeat}"></td>
+                            <td>
+                                <span th:if="${r.done}" class="badge bg-success">已完成</span>
+                                <span th:unless="${r.done}" class="badge bg-warning text-dark">待办</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/family/reminders/{id}/toggle(id=${r.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="memberId" th:value="${selected.id}"/>
+                                    <button class="btn btn-sm btn-link p-0">切换</button>
+                                </form>
+                                <form th:action="@{/family/reminders/{id}/delete(id=${r.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="memberId" th:value="${selected.id}"/>
+                                    <button class="btn btn-sm btn-link text-danger p-0">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${reminders.isEmpty()}"><td colspan="5" class="text-muted text-center">暂无</td></tr>
+                        </tbody>
+                    </table>
+                    <form th:action="@{/family/members/{mid}/reminders(mid=${selected.id})}" method="post" class="mt-2">
+                        <div class="row g-2">
+                            <div class="col-md-4"><input name="title" class="form-control form-control-sm" placeholder="提醒标题" required/></div>
+                            <div class="col-md-3"><input type="datetime-local" name="remindAt" class="form-control form-control-sm" required/></div>
+                            <div class="col-md-2">
+                                <select name="repeat" class="form-control form-control-sm">
+                                    <option value="NONE">不重复</option>
+                                    <option value="DAILY">每日</option>
+                                    <option value="WEEKLY">每周</option>
+                                    <option value="YEARLY">每年</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3"><button class="btn btn-sm btn-primary">添加</button></div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 备注 -->
+                <div th:if="${activeTab=='notes'}">
+                    <form th:action="@{/family/members/save}" method="post">
+                        <input type="hidden" name="id" th:value="${selected.id}"/>
+                        <input type="hidden" name="name" th:value="${selected.name}"/>
+                        <textarea name="notes" class="form-control" rows="10"
+                                  th:text="${selected.notes}" placeholder="自由备注..."></textarea>
+                        <button class="btn btn-primary mt-2">保存备注</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- 新增成员 Modal -->
+<div class="modal fade" id="newMemberModal" tabindex="-1">
+<div class="modal-dialog">
+<form class="modal-content" th:action="@{/family/members/new}" method="post">
+    <div class="modal-header"><h5 class="modal-title">新增家庭成员</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-2"><label class="form-label">姓名 *</label>
+            <input name="name" class="form-control" required/></div>
+        <div class="mb-2"><label class="form-label">性别</label>
+            <select name="gender" class="form-control"><option>男</option><option>女</option><option>其他</option></select></div>
+        <div class="mb-2"><label class="form-label">生日</label>
+            <input type="date" name="birthDate" class="form-control"/></div>
+        <div class="mb-2"><label class="form-label">关系</label>
+            <select name="relationship" class="form-control">
+                <option>本人</option><option>父亲</option><option>母亲</option><option>配偶</option>
+                <option>儿子</option><option>女儿</option><option>兄弟</option><option>姐妹</option><option>其他</option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">职业</label>
+            <input name="occupation" class="form-control"/></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary">创建</button></div>
+</form>
+</div>
+</div>
+
+<!-- 编辑成员 Modal -->
+<div class="modal fade" id="editMemberModal" tabindex="-1" th:if="${selected != null}">
+<div class="modal-dialog">
+<form class="modal-content" th:action="@{/family/members/save}" method="post">
+    <div class="modal-header"><h5 class="modal-title">编辑成员</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <input type="hidden" name="id" th:value="${selected.id}"/>
+        <div class="mb-2"><label class="form-label">姓名 *</label>
+            <input name="name" class="form-control" th:value="${selected.name}" required/></div>
+        <div class="mb-2"><label class="form-label">性别</label>
+            <select name="gender" class="form-control">
+                <option value="男" th:selected="${'男' == selected.gender}">男</option>
+                <option value="女" th:selected="${'女' == selected.gender}">女</option>
+                <option value="其他" th:selected="${'其他' == selected.gender}">其他</option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">生日</label>
+            <input type="date" name="birthDate" class="form-control"
+                   th:value="${selected.birthDate}"/></div>
+        <div class="mb-2"><label class="form-label">关系</label>
+            <select name="relationship" class="form-control">
+                <option value="本人" th:selected="${'本人' == selected.relationship}">本人</option>
+                <option value="父亲" th:selected="${'父亲' == selected.relationship}">父亲</option>
+                <option value="母亲" th:selected="${'母亲' == selected.relationship}">母亲</option>
+                <option value="配偶" th:selected="${'配偶' == selected.relationship}">配偶</option>
+                <option value="儿子" th:selected="${'儿子' == selected.relationship}">儿子</option>
+                <option value="女儿" th:selected="${'女儿' == selected.relationship}">女儿</option>
+                <option value="兄弟" th:selected="${'兄弟' == selected.relationship}">兄弟</option>
+                <option value="姐妹" th:selected="${'姐妹' == selected.relationship}">姐妹</option>
+                <option value="其他" th:selected="${'其他' == selected.relationship}">其他</option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">职业</label>
+            <input name="occupation" class="form-control" th:value="${selected.occupation}"/></div>
+        <div class="mb-2"><label class="form-label">手机</label>
+            <input name="phone" class="form-control" th:value="${selected.phone}"/></div>
+        <div class="mb-2"><label class="form-label">邮箱</label>
+            <input name="email" class="form-control" th:value="${selected.email}"/></div>
+        <div class="mb-2"><label class="form-label">住址</label>
+            <input name="address" class="form-control" th:value="${selected.address}"/></div>
+        <div class="mb-2"><label class="form-label">父亲</label>
+            <select name="fatherId" class="form-control">
+                <option value="">—</option>
+                <option th:each="m : ${members}" th:if="${m.id != selected.id}"
+                        th:value="${m.id}" th:text="${m.name}" th:selected="${selected.fatherId != null && selected.fatherId == m.id}"></option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">母亲</label>
+            <select name="motherId" class="form-control">
+                <option value="">—</option>
+                <option th:each="m : ${members}" th:if="${m.id != selected.id}"
+                        th:value="${m.id}" th:text="${m.name}" th:selected="${selected.motherId != null && selected.motherId == m.id}"></option>
+            </select></div>
+        <div class="mb-2"><label class="form-label">配偶</label>
+            <select name="spouseId" class="form-control">
+                <option value="">—</option>
+                <option th:each="m : ${members}" th:if="${m.id != selected.id}"
+                        th:value="${m.id}" th:text="${m.name}" th:selected="${selected.spouseId != null && selected.spouseId == m.id}"></option>
+            </select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+</form>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

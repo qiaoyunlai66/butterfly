@@ -1,0 +1,21 @@
+# Render 部署配置(https://render.com/docs/blueprint-spec)
+# 用 Blueprint 方式:连接 GitHub 仓库后 Render 自动识别此文件
+services:
+  - type: web
+    name: butterfly
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: APP_SECRET_KEY
+        generateValue: true          # Render 自动生成一个随机密钥
+      - key: CLAUDE_API_KEY
+        sync: false                  # 可选,你手动填(不填则聊天功能不可用)
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+    disk:
+      name: butterfly-data
+      mountPath: /app/data
+      sizeGB: 1                       # 免费 disk 1GB,存 H2 数据库

@@ -1,0 +1,8 @@
+# Render 环境专用配置:激活方式 SPRING_PROFILES_ACTIVE=render
+spring:
+  datasource:
+    # H2 文件库存到 Render disk 挂载点 /app/data,实现持久化
+    url: jdbc:h2:file:/app/data/familydb;DB_CLOSE_ON_EXIT=FALSE
+  h2:
+    console:
+      enabled: false   # Render 上不暴露 H2 console

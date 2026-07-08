@@ -1,0 +1,31 @@
+# Build
+target/
+build/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS
+.DS_Store
+
+# Maven wrapper jar is downloaded on demand
+.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+*.log
+logs/
+
+# Env / secrets
+.env
+.env.local
+
+# H2 database files
+data/
